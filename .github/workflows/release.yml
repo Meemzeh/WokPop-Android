@@ -48,7 +48,7 @@ jobs:
           fi
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools/apksigner" verify --print-certs WokPop.apk | tee signing.txt
-          grep -Ei 'certificate SHA-256 digest: +b4c1356e856de0f9cffd4d34558030f23ee57540e9b348ae1d7c4a99e117f44b.txt
+          grep -Ei 'certificate SHA-256 digest: +b4c1356e856de0f9cffd4d34558030f23ee57540e9b348ae1d7c4a99e117f44b$' signing.txt
           "$tools/aapt" dump badging WokPop.apk | tee package.txt | sed -n '1p'
           code=$(cat version.txt)
           grep -F "package: name='games.wokpop.kitchen' versionCode='$code'" package.txt
