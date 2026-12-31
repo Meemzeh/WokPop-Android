@@ -1,0 +1,1 @@
+Cook six portions at once! Two rice cookers sit on the back shelf, two pans share a gas stove and the fryer has two baskets. Each has its own timer and burn warning. Tap or drag to either matching spot. From level 3, the next customer arrives sooner so you can work on two orders at once.
