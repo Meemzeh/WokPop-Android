@@ -1,0 +1,64 @@
+name: Android release
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+      - delivery/**
+permissions:
+  contents: write
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish signed Android package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir output
+          cd output
+          gh release download --pattern version.txt
+          last=$(cat version.txt)
+          [[ "$last" =~ ^[0-9]+$ ]]
+          publish=false
+          if [[ -f ../delivery/version.txt ]]; then
+            build=$(cat ../delivery/version.txt)
+            [[ "$build" =~ ^[1-9][0-9]*$ ]]
+            if (( build > last )); then
+              publish=true
+              cat ../delivery/part-[0-9][0-9][0-9] > WokPop.apk
+              expected=$(cat ../delivery/sha256.txt)
+              [[ "$expected" =~ ^[a-f0-9]{64}$ ]]
+              echo "$expected  WokPop.apk" | sha256sum -c -
+              printf '%s\n' "$build" > version.txt
+            fi
+          fi
+          if [[ "$publish" == false ]]; then
+            gh release download --pattern WokPop.apk
+          fi
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs WokPop.apk > signing.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: b4c1356e856de0f9cffd4d34558030f23ee57540e9b348ae1d7c4a99e117f44b' signing.txt
+          "$tools/aapt" dump badging WokPop.apk > package.txt
+          code=$(cat version.txt)
+          grep -F "package: name='games.wokpop.kitchen' versionCode='$code'" package.txt
+          version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" package.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$publish" == true ]]; then
+            gh release create "v$version" WokPop.apk version.txt --target "$GITHUB_SHA" --title "Wok Pop! $version" --notes-file ../delivery/notes.md --latest
+          fi
+          mkdir checked
+          gh release download --dir checked --pattern WokPop.apk --pattern version.txt
+          cmp version.txt checked/version.txt
+          cmp WokPop.apk checked/WokPop.apk
+          echo "Verified Android $version (build $code)" >> "$GITHUB_STEP_SUMMARY"
