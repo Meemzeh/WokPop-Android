@@ -1,1 +1,1 @@
-Cook six portions at once! Two rice cookers sit on the back shelf, two pans share a gas stove and the fryer has two baskets. Each has its own timer and burn warning. Tap or drag to either matching spot. From level 3, the next customer arrives sooner so you can work on two orders at once.
+Hear your kitchen at work with 23 sound effects. Listen for bubbling oil, sizzling pans, steaming rice, new orders and distinct ready chimes. Two short pings mean food will burn in two seconds. Toggle sound in the main menu or pause menu. Your choice is saved.
