@@ -62,17 +62,3 @@ jobs:
           cmp version.txt checked/version.txt
           cmp WokPop.apk checked/WokPop.apk
           echo "Verified Android $version (build $code)" >> "$GITHUB_STEP_SUMMARY"
- signing.txt
-          "$tools/aapt" dump badging WokPop.apk > package.txt
-          code=$(cat version.txt)
-          grep -F "package: name='games.wokpop.kitchen' versionCode='$code'" package.txt
-          version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" package.txt)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$publish" == true ]]; then
-            gh release create "v$version" WokPop.apk version.txt --target "$GITHUB_SHA" --title "Wok Pop! $version" --notes-file ../delivery/notes.md --latest
-          fi
-          mkdir checked
-          gh release download --dir checked --pattern WokPop.apk --pattern version.txt
-          cmp version.txt checked/version.txt
-          cmp WokPop.apk checked/WokPop.apk
-          echo "Verified Android $version (build $code)" >> "$GITHUB_STEP_SUMMARY"
